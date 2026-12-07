@@ -3,6 +3,6 @@
   <string name="widget_incoming">incoming</string>
   <string name="widget_outgoing">outgoing</string>
   <string name="widget_description">This month\'s incoming and outgoing money</string>
-  <string name="widget_label">Expenses: this month</string>
+  <string name="widget_label">Bachat: this month</string>
   <string name="widget_pending">%1$d new alert(s) · tap to update</string>
 </resources>

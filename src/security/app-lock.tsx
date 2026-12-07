@@ -30,7 +30,7 @@ export async function canUseAppLock(): Promise<boolean> {
   return (await LocalAuthentication.getEnrolledLevelAsync()) !== LocalAuthentication.SecurityLevel.NONE;
 }
 
-export function authenticate(promptMessage = 'Unlock Expenses'): Promise<boolean> {
+export function authenticate(promptMessage = 'Unlock Bachat'): Promise<boolean> {
   return LocalAuthentication.authenticateAsync({
     promptMessage,
     cancelLabel: 'Cancel',

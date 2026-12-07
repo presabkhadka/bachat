@@ -71,7 +71,7 @@ export default function SettingsScreen() {
     const result = await PermissionsAndroid.request(RECEIVE_SMS, {
       title: 'Allow reading bank SMS',
       message:
-        'Expenses records your Nabil Bank deposit and withdrawal alerts automatically. ' +
+        'Bachat records your Nabil Bank deposit and withdrawal alerts automatically. ' +
         'Only messages from your bank sender are kept, and they never leave this phone.',
       buttonPositive: 'Allow',
       buttonNegative: 'Not now',
