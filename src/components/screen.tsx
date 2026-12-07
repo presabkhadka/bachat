@@ -4,14 +4,16 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
-import { BottomTabInset, Spacing } from '@/constants/theme';
+import { BottomTabInset, Radius, Spacing } from '@/constants/theme';
+import { useTheme } from '@/hooks/use-theme';
 
-export function Screen({ title, children }: { title: string; children: ReactNode }) {
+/** Tab screen: large title (or a custom header) above scrolling content. */
+export function Screen({ title, header, children }: { title?: string; header?: ReactNode; children: ReactNode }) {
   return (
     <ThemedView style={styles.flex}>
       <SafeAreaView style={styles.flex} edges={['top']}>
         <ScrollView contentContainerStyle={styles.content}>
-          <ThemedText type="subtitle">{title}</ThemedText>
+          {header ?? <ThemedText type="title">{title}</ThemedText>}
           {children}
         </ScrollView>
       </SafeAreaView>
@@ -20,13 +22,14 @@ export function Screen({ title, children }: { title: string; children: ReactNode
 }
 
 export function EmptyState({ title, hint }: { title: string; hint: string }) {
+  const theme = useTheme();
   return (
-    <ThemedView type="backgroundElement" style={styles.empty}>
+    <View style={[styles.empty, { backgroundColor: theme.backgroundElement, borderColor: theme.border }]}>
       <ThemedText type="smallBold">{title}</ThemedText>
       <ThemedText type="small" themeColor="textSecondary">
         {hint}
       </ThemedText>
-    </ThemedView>
+    </View>
   );
 }
 
@@ -38,9 +41,10 @@ const styles = StyleSheet.create({
   flex: { flex: 1 },
   content: {
     padding: Spacing.three,
+    paddingTop: Spacing.four,
     gap: Spacing.three,
     paddingBottom: BottomTabInset + Spacing.three,
   },
-  empty: { borderRadius: 16, padding: Spacing.three, gap: Spacing.one },
+  empty: { borderRadius: Radius.card, borderWidth: 1, borderStyle: 'dashed', padding: Spacing.three, gap: Spacing.one },
   row: { flexDirection: 'row', gap: Spacing.two },
 });

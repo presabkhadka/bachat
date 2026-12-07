@@ -1,12 +1,13 @@
 import * as LocalAuthentication from 'expo-local-authentication';
 import Storage from 'expo-sqlite/kv-store';
 import { type ReactNode, useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
-import { AppState, Pressable, StyleSheet, View } from 'react-native';
+import { AppState, StyleSheet, View } from 'react-native';
 
+import { Button } from '@/components/button';
+import { LogoMark } from '@/components/logo';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { Spacing } from '@/constants/theme';
-import { useTheme } from '@/hooks/use-theme';
 
 const KEY = 'appLockEnabled';
 /** Coming back within this window (e.g. from a permission dialog) does not re-lock. */
@@ -96,18 +97,14 @@ export function AppLockGate({ children }: { children: ReactNode }) {
 }
 
 function LockScreen({ onUnlock }: { onUnlock: () => void }) {
-  const theme = useTheme();
   return (
     <ThemedView style={[StyleSheet.absoluteFill, styles.lock]}>
-      <ThemedText type="subtitle">Expenses is locked</ThemedText>
-      <ThemedText type="small" themeColor="textSecondary">
+      <LogoMark size={64} />
+      <ThemedText type="subtitle">Bachat is locked</ThemedText>
+      <ThemedText type="small" themeColor="textSecondary" style={styles.center}>
         Use your fingerprint or screen lock to continue.
       </ThemedText>
-      <Pressable onPress={onUnlock} style={[styles.button, { backgroundColor: theme.text }]}>
-        <ThemedText type="smallBold" style={{ color: theme.background }}>
-          Unlock
-        </ThemedText>
-      </Pressable>
+      <Button label="Unlock" onPress={onUnlock} style={styles.button} />
     </ThemedView>
   );
 }
@@ -115,5 +112,6 @@ function LockScreen({ onUnlock }: { onUnlock: () => void }) {
 const styles = StyleSheet.create({
   flex: { flex: 1 },
   lock: { alignItems: 'center', justifyContent: 'center', gap: Spacing.three, padding: Spacing.four },
-  button: { borderRadius: 12, paddingVertical: Spacing.three, paddingHorizontal: Spacing.five },
+  center: { textAlign: 'center' },
+  button: { marginTop: Spacing.two, paddingHorizontal: Spacing.six },
 });

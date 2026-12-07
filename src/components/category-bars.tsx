@@ -1,7 +1,7 @@
 import { StyleSheet, View } from 'react-native';
 
 import { ThemedText } from '@/components/themed-text';
-import { MoneyColors, Spacing } from '@/constants/theme';
+import { Spacing } from '@/constants/theme';
 import { formatMinor } from '@/domain/money';
 import { useTheme } from '@/hooks/use-theme';
 
@@ -23,12 +23,14 @@ export function CategoryBars({ rows }: { rows: CategorySpend[] }) {
             <ThemedText type="small" numberOfLines={1} style={styles.name}>
               {r.name ?? 'Uncategorized'}
             </ThemedText>
-            <ThemedText type="small" themeColor="textSecondary">
+            <ThemedText type="small" themeColor="textSecondary" style={styles.num}>
               {formatMinor(Number(r.totalMinor))}
             </ThemedText>
           </View>
           <View style={[styles.track, { backgroundColor: theme.backgroundSelected }]}>
-            <View style={[styles.fill, { width: `${(Number(r.totalMinor) / max) * 100}%` }]} />
+            <View
+              style={[styles.fill, { backgroundColor: theme.accent, width: `${(Number(r.totalMinor) / max) * 100}%` }]}
+            />
           </View>
         </View>
       ))}
@@ -37,10 +39,11 @@ export function CategoryBars({ rows }: { rows: CategorySpend[] }) {
 }
 
 const styles = StyleSheet.create({
-  list: { gap: Spacing.three },
-  item: { gap: Spacing.one },
+  list: { gap: 14 },
+  item: { gap: 6 },
   labels: { flexDirection: 'row', justifyContent: 'space-between', gap: Spacing.two },
-  name: { flex: 1 },
+  name: { flex: 1, fontWeight: 500 },
+  num: { fontVariant: ['tabular-nums'] },
   track: { height: 8, borderRadius: 4, overflow: 'hidden' },
-  fill: { height: 8, borderRadius: 4, backgroundColor: MoneyColors.expense },
+  fill: { height: 8, borderRadius: 4 },
 });

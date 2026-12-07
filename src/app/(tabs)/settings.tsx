@@ -2,12 +2,14 @@ import { count, eq } from 'drizzle-orm';
 import { useLiveQuery } from 'drizzle-orm/expo-sqlite';
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
-import { Alert, AppState, Linking, PermissionsAndroid, Pressable, StyleSheet, TextInput } from 'react-native';
+import { Alert, AppState, Linking, PermissionsAndroid, StyleSheet, View } from 'react-native';
 
+import { Button } from '@/components/button';
 import { Screen } from '@/components/screen';
+import { Segmented } from '@/components/segmented';
+import { TextField } from '@/components/text-field';
 import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-import { Spacing } from '@/constants/theme';
+import { type Palette, Radius, Spacing } from '@/constants/theme';
 import { deleteAllData } from '@/data/actions';
 import { exportTransactionsCsv, pickAndImportCsv } from '@/data/export';
 import { db } from '@/db/client';
@@ -15,6 +17,7 @@ import { rawMessages } from '@/db/schema';
 import { useTheme } from '@/hooks/use-theme';
 import { syncSmsInbox } from '@/ingestion/use-sms-sync';
 import { canUseAppLock, setAppLockEnabled, useAppLockEnabled } from '@/security/app-lock';
+import { setThemePreference, type ThemePreference, useThemePreference } from '@/theme/preference';
 import { refreshWidget } from '@/widget/refresh';
 
 import SmsInbox from '../../../modules/sms-inbox';
@@ -39,6 +42,7 @@ function readStatus(smsGranted: boolean): Status {
 
 export default function SettingsScreen() {
   const theme = useTheme();
+  const themePreference = useThemePreference();
   const [status, setStatus] = useState<Status | null>(null);
   const [senderDraft, setSenderDraft] = useState('');
 
@@ -176,6 +180,23 @@ export default function SettingsScreen() {
 
   return (
     <Screen title="Settings">
+      <View style={[styles.card, { backgroundColor: theme.backgroundElement, borderColor: theme.border }]}>
+        <ThemedText type="smallBold">Appearance</ThemedText>
+        <Segmented<ThemePreference>
+          label="Theme"
+          value={themePreference}
+          onChange={setThemePreference}
+          options={[
+            { value: 'system', label: 'System', icon: { ios: 'circle.lefthalf.filled', android: 'contrast' } },
+            { value: 'light', label: 'Light', icon: { ios: 'sun.max', android: 'light_mode' } },
+            { value: 'dark', label: 'Dark', icon: { ios: 'moon', android: 'dark_mode' } },
+          ]}
+        />
+        <ThemedText type="small" themeColor="textSecondary">
+          System follows your phone’s dark mode setting.
+        </ThemedText>
+      </View>
+
       <Card
         title={status?.smsGranted ? 'SMS access: on' : 'SMS access: off'}
         tone={status?.smsGranted ? 'good' : 'bad'}
@@ -205,24 +226,23 @@ export default function SettingsScreen() {
         stop the app: Android blocks SMS delivery to force-stopped apps until you open it again.
       </Card>
 
-      <ThemedView type="backgroundElement" style={styles.card}>
+      <View style={[styles.card, { backgroundColor: theme.backgroundElement, borderColor: theme.border }]}>
         <ThemedText type="smallBold">Bank sender ID</ThemedText>
-        <TextInput
+        <TextField
           value={senderDraft}
           onChangeText={setSenderDraft}
           autoCapitalize="characters"
           autoCorrect={false}
-          style={[styles.input, { color: theme.text, borderColor: theme.backgroundSelected }]}
+          accessibilityLabel="Bank sender ID"
+          style={{ backgroundColor: theme.background }}
         />
-        {senderDraft.trim() !== status?.senderId ? (
-          <Pressable onPress={saveSender} hitSlop={8}>
-            <ThemedText type="linkPrimary">Save sender</ThemedText>
-          </Pressable>
-        ) : null}
         <ThemedText type="small" themeColor="textSecondary">
           Must match the sender shown in Messages exactly (case doesn’t matter).
         </ThemedText>
-      </ThemedView>
+        {senderDraft.trim() !== status?.senderId ? (
+          <Button label="Save sender" size="sm" onPress={saveSender} />
+        ) : null}
+      </View>
 
       <Card
         title="Processing"
@@ -267,11 +287,11 @@ export default function SettingsScreen() {
 }
 
 type Tone = 'good' | 'warn' | 'bad' | 'neutral';
-const TONE_COLOR: Record<Tone, string | undefined> = {
-  good: '#1f9d55',
-  warn: '#c27c0e',
-  bad: '#d64545',
-  neutral: undefined,
+const TONE_COLOR: Record<Tone, keyof Palette> = {
+  good: 'income',
+  warn: 'warning',
+  bad: 'danger',
+  neutral: 'text',
 };
 
 function Card({
@@ -285,25 +305,35 @@ function Card({
   action?: { label: string; onPress: () => void };
   children: string;
 }) {
-  const color = TONE_COLOR[tone];
+  const theme = useTheme();
+  const color = theme[TONE_COLOR[tone]];
   return (
-    <ThemedView type="backgroundElement" style={styles.card}>
-      <ThemedText type="smallBold" style={color ? { color } : undefined}>
-        {title}
-      </ThemedText>
+    <View style={[styles.card, { backgroundColor: theme.backgroundElement, borderColor: theme.border }]}>
+      <View style={styles.titleRow}>
+        {tone !== 'neutral' ? <View style={[styles.dot, { backgroundColor: color }]} /> : null}
+        <ThemedText type="smallBold" style={{ color, flex: 1 }}>
+          {title}
+        </ThemedText>
+      </View>
       <ThemedText type="small" themeColor="textSecondary">
         {children}
       </ThemedText>
       {action ? (
-        <Pressable onPress={action.onPress} hitSlop={8}>
-          <ThemedText type="linkPrimary">{action.label}</ThemedText>
-        </Pressable>
+        <Button
+          label={action.label}
+          size="sm"
+          variant={tone === 'bad' ? 'danger' : 'outline'}
+          onPress={action.onPress}
+          style={styles.action}
+        />
       ) : null}
-    </ThemedView>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  card: { borderRadius: 16, padding: Spacing.three, gap: Spacing.two },
-  input: { borderWidth: 1, borderRadius: 10, paddingHorizontal: Spacing.two, paddingVertical: Spacing.two, fontSize: 16 },
+  card: { borderRadius: Radius.panel, borderWidth: StyleSheet.hairlineWidth, padding: 18, gap: Spacing.two },
+  titleRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.two },
+  dot: { width: 8, height: 8, borderRadius: 4 },
+  action: { marginTop: Spacing.one },
 });

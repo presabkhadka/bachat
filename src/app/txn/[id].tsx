@@ -2,12 +2,14 @@ import { eq } from 'drizzle-orm';
 import { useLiveQuery } from 'drizzle-orm/expo-sqlite';
 import { Stack, router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { Alert, Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
+import { Alert, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
+import { Button } from '@/components/button';
 import { Chip } from '@/components/chip';
+import { TextField } from '@/components/text-field';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
-import { MoneyColors, Spacing } from '@/constants/theme';
+import { Radius, Spacing } from '@/constants/theme';
 import { deleteTransaction, listCategories } from '@/data/actions';
 import { db } from '@/db/client';
 import { rawMessages, transactions } from '@/db/schema';
@@ -84,14 +86,13 @@ function Editor({ txn }: { txn: typeof transactions.$inferSelect }) {
     setSource(raw?.body ?? '');
   };
 
-  const inputStyle = [styles.input, { color: theme.text, borderColor: theme.backgroundSelected }];
-
   return (
     <ThemedView style={styles.flex}>
       <Stack.Screen options={{ title: income ? 'Income' : 'Expense' }} />
       <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
         <View style={styles.hero}>
-          <ThemedText type="subtitle" style={{ color: income ? MoneyColors.income : MoneyColors.expense }}>
+          <ThemedText type="eyebrow">{income ? 'Money in' : 'Money out'}</ThemedText>
+          <ThemedText type="money" style={income ? { color: theme.income } : undefined} adjustsFontSizeToFit numberOfLines={1}>
             {`${income ? '+' : '−'}${formatMinor(txn.amountMinor)}`}
           </ThemedText>
           <ThemedText type="small" themeColor="textSecondary">
@@ -110,11 +111,11 @@ function Editor({ txn }: { txn: typeof transactions.$inferSelect }) {
         </Field>
 
         <Field label="Description">
-          <TextInput value={description} onChangeText={setDescription} style={inputStyle} placeholder="e.g. Lunch" placeholderTextColor={theme.textSecondary} />
+          <TextField value={description} onChangeText={setDescription} placeholder="e.g. Lunch" accessibilityLabel="Description" />
         </Field>
 
         <Field label="Merchant / person">
-          <TextInput value={counterparty} onChangeText={setCounterparty} style={inputStyle} placeholder="Optional" placeholderTextColor={theme.textSecondary} />
+          <TextField value={counterparty} onChangeText={setCounterparty} placeholder="Optional" accessibilityLabel="Merchant or person" />
         </Field>
 
         {txn.userEdited ? (
@@ -123,28 +124,20 @@ function Editor({ txn }: { txn: typeof transactions.$inferSelect }) {
           </ThemedText>
         ) : null}
 
-        <Pressable onPress={save} disabled={!dirty} style={[styles.button, { backgroundColor: theme.text, opacity: dirty ? 1 : 0.4 }]}>
-          <ThemedText type="smallBold" style={{ color: theme.background }}>
-            Save changes
-          </ThemedText>
-        </Pressable>
+        <Button label="Save changes" onPress={save} disabled={!dirty} />
 
-        <ThemedView type="backgroundElement" style={styles.card}>
+        <ThemedView type="backgroundElement" style={[styles.card, { borderColor: theme.border }]}>
           <Pressable onPress={toggleSource} hitSlop={8}>
             <ThemedText type="linkPrimary">{source === null ? 'Show original SMS' : 'Hide original SMS'}</ThemedText>
           </Pressable>
           {source !== null ? (
-            <ThemedText type="small" selectable>
+            <ThemedText type="code" selectable style={[styles.sms, { backgroundColor: theme.backgroundSelected }]}>
               {source}
             </ThemedText>
           ) : null}
         </ThemedView>
 
-        <Pressable onPress={remove} hitSlop={8}>
-          <ThemedText type="small" style={{ color: MoneyColors.expense }}>
-            Delete transaction
-          </ThemedText>
-        </Pressable>
+        <Button label="Delete transaction" variant="danger" onPress={remove} />
       </ScrollView>
     </ThemedView>
   );
@@ -166,7 +159,6 @@ const styles = StyleSheet.create({
   hero: { gap: Spacing.one },
   field: { gap: Spacing.two },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.two },
-  input: { borderWidth: 1, borderRadius: 10, paddingHorizontal: Spacing.two, paddingVertical: Spacing.two, fontSize: 16 },
-  button: { borderRadius: 12, paddingVertical: Spacing.three, alignItems: 'center' },
-  card: { borderRadius: 16, padding: Spacing.three, gap: Spacing.two },
+  card: { borderRadius: Radius.panel, borderWidth: StyleSheet.hairlineWidth, padding: 18, gap: Spacing.two },
+  sms: { borderRadius: Radius.input, padding: 12 },
 });

@@ -6,9 +6,11 @@ import { useState } from 'react';
 import { Alert, Pressable, ScrollView, StyleSheet } from 'react-native';
 
 import { EmptyState } from '@/components/screen';
+import { Button } from '@/components/button';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
-import { MoneyColors, Spacing } from '@/constants/theme';
+import { Radius, Spacing } from '@/constants/theme';
+import { useTheme } from '@/hooks/use-theme';
 import { deleteRawMessages } from '@/data/actions';
 import { db } from '@/db/client';
 import { rawMessages } from '@/db/schema';
@@ -23,6 +25,7 @@ import SmsInbox from '../../modules/sms-inbox';
  * new formats need confirmed samples and a parser update.
  */
 export default function ReviewScreen() {
+  const theme = useTheme();
   const { data } = useLiveQuery(
     db.select().from(rawMessages).where(eq(rawMessages.status, 'needs-review')).orderBy(desc(rawMessages.receivedAt))
   );
@@ -56,19 +59,20 @@ export default function ReviewScreen() {
           <EmptyState title="Nothing to review" hint="All bank messages were recognised." />
         ) : (
           <>
-            <Pressable onPress={retry} hitSlop={8}>
-              <ThemedText type="linkPrimary">Retry parsing all</ThemedText>
-            </Pressable>
+            <Button label="Retry parsing all" size="sm" onPress={retry} />
             {data.map((m) => {
               const visible = shown.has(m.id);
               return (
-                <ThemedView key={m.id} type="backgroundElement" style={styles.card}>
+                <ThemedView
+                  key={m.id}
+                  type="backgroundElement"
+                  style={[styles.card, { borderColor: theme.border }]}>
                   <ThemedText type="smallBold">{formatDateTime(m.receivedAt)}</ThemedText>
                   <ThemedText type="small" themeColor="textSecondary">
                     {`Reason: ${m.parseError ?? 'unknown'}`}
                   </ThemedText>
                   {visible ? (
-                    <ThemedText type="small" selectable>
+                    <ThemedText type="code" selectable style={[styles.sms, { backgroundColor: theme.backgroundSelected }]}>
                       {m.body}
                     </ThemedText>
                   ) : null}
@@ -86,7 +90,7 @@ export default function ReviewScreen() {
                       <ThemedText type="linkPrimary">{visible ? 'Hide SMS' : 'Show SMS'}</ThemedText>
                     </Pressable>
                     <Pressable hitSlop={8} onPress={() => discard(m.id)}>
-                      <ThemedText type="small" style={{ color: MoneyColors.expense }}>
+                      <ThemedText type="linkPrimary" style={{ color: theme.danger }}>
                         Discard
                       </ThemedText>
                     </Pressable>
@@ -104,6 +108,7 @@ export default function ReviewScreen() {
 const styles = StyleSheet.create({
   flex: { flex: 1 },
   content: { padding: Spacing.three, gap: Spacing.three },
-  card: { borderRadius: 16, padding: Spacing.three, gap: Spacing.two },
+  card: { borderRadius: Radius.panel, borderWidth: StyleSheet.hairlineWidth, padding: 18, gap: Spacing.two },
+  sms: { borderRadius: Radius.input, padding: 12 },
   actions: { flexDirection: 'row', justifyContent: 'space-between' },
 });

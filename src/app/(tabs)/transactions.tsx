@@ -1,11 +1,12 @@
 import { FlashList } from '@shopify/flash-list';
 import { useLiveQuery } from 'drizzle-orm/expo-sqlite';
 import { useDeferredValue, useState } from 'react';
-import { ScrollView, StyleSheet, TextInput, View } from 'react-native';
+import { ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Chip } from '@/components/chip';
 import { MonthPicker } from '@/components/month-picker';
+import { TextField } from '@/components/text-field';
 import { EmptyState } from '@/components/screen';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
@@ -21,7 +22,6 @@ import { useTheme } from '@/hooks/use-theme';
 type DirectionFilter = 'all' | Direction;
 
 export default function TransactionsScreen() {
-  const theme = useTheme();
   const [month, setMonth] = useState<MonthKey | null>(() => monthOf(Date.now()));
   const [direction, setDirection] = useState<DirectionFilter>('all');
   const [categoryId, setCategoryId] = useState<string | undefined>();
@@ -44,14 +44,13 @@ export default function TransactionsScreen() {
     <ThemedView style={styles.flex}>
       <SafeAreaView style={styles.flex} edges={['top']}>
         <View style={styles.header}>
-          <ThemedText type="subtitle">Transactions</ThemedText>
-          <TextInput
+          <ThemedText type="title">Transactions</ThemedText>
+          <TextField
             value={search}
             onChangeText={setSearch}
             placeholder="Search description or category"
-            placeholderTextColor={theme.textSecondary}
             autoCorrect={false}
-            style={[styles.search, { color: theme.text, backgroundColor: theme.backgroundElement }]}
+            accessibilityLabel="Search transactions"
           />
           {month ? (
             <MonthPicker month={month} onChange={setMonth} />
@@ -98,13 +97,12 @@ const renderRow = ({ item }: { item: TransactionRowData }) => <TransactionRow it
 
 function Separator() {
   const theme = useTheme();
-  return <View style={[styles.separator, { backgroundColor: theme.backgroundElement }]} />;
+  return <View style={[styles.separator, { backgroundColor: theme.border }]} />;
 }
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
-  header: { paddingHorizontal: Spacing.three, paddingTop: Spacing.three, gap: Spacing.two },
-  search: { borderRadius: 12, paddingHorizontal: Spacing.three, paddingVertical: Spacing.two, fontSize: 16 },
+  header: { paddingHorizontal: Spacing.three, paddingTop: Spacing.four, gap: Spacing.three },
   chips: { gap: Spacing.two, paddingVertical: Spacing.one },
   list: { paddingHorizontal: Spacing.three, paddingTop: Spacing.two, paddingBottom: BottomTabInset + Spacing.three },
   separator: { height: StyleSheet.hairlineWidth },

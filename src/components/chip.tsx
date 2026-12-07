@@ -1,7 +1,7 @@
 import { Pressable, StyleSheet } from 'react-native';
 
 import { ThemedText } from '@/components/themed-text';
-import { Spacing } from '@/constants/theme';
+import { Radius } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 
 export function Chip({ label, active, onPress }: { label: string; active: boolean; onPress: () => void }) {
@@ -9,8 +9,15 @@ export function Chip({ label, active, onPress }: { label: string; active: boolea
   return (
     <Pressable
       onPress={onPress}
-      style={[styles.chip, { backgroundColor: active ? theme.text : theme.backgroundElement }]}>
-      <ThemedText type="small" style={{ color: active ? theme.background : theme.text }}>
+      accessibilityRole="button"
+      accessibilityState={{ selected: active }}
+      style={[
+        styles.chip,
+        active
+          ? { backgroundColor: theme.ink, borderColor: theme.ink }
+          : { backgroundColor: theme.backgroundElement, borderColor: theme.border },
+      ]}>
+      <ThemedText type="link" style={{ color: active ? theme.onInk : theme.text }}>
         {label}
       </ThemedText>
     </Pressable>
@@ -18,5 +25,5 @@ export function Chip({ label, active, onPress }: { label: string; active: boolea
 }
 
 const styles = StyleSheet.create({
-  chip: { borderRadius: 999, paddingHorizontal: Spacing.three, paddingVertical: Spacing.one },
+  chip: { borderRadius: Radius.pill, borderWidth: 1, paddingHorizontal: 14, paddingVertical: 6 },
 });
