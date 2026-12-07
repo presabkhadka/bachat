@@ -6,7 +6,7 @@
  *     ~/.android-keys/bachat-signing.properties. Without that file the
  *     release APK is left unsigned (never silently debug-signed).
  *  3. Build native code for arm64-v8a only (64-bit phones): the APK is ~70 MB
- *     smaller. For the x86_64 emulator pass -PreactNativeArchitectures=x86_64.
+ *     smaller. Apple Silicon emulators are arm64 too, so the same APK runs there.
  */
 const fs = require('fs');
 const path = require('path');

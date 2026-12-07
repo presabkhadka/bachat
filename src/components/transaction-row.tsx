@@ -26,7 +26,7 @@ export const TransactionRow = memo(function TransactionRow({ item }: { item: Tra
   const category = item.categoryName ?? 'Uncategorized';
   return (
     <Link href={{ pathname: '/txn/[id]', params: { id: item.id } }} asChild>
-      <Pressable style={({ pressed }) => [styles.row, pressed && { opacity: 0.6 }]}>
+      <Pressable style={styles.row} android_ripple={{ color: theme.backgroundSelected }}>
         <View
           style={[styles.avatar, { backgroundColor: income ? `${theme.income}22` : theme.backgroundSelected }]}>
           <ThemedText type="smallBold" style={{ color: income ? theme.income : theme.text }}>
