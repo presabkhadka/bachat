@@ -41,3 +41,11 @@ example
 # generated native folders
 /ios
 /android
+
+# Signing keys (never commit)
+*.keystore
+keystore.properties
+
+# Generated native projects (Continuous Native Generation)
+/android
+/ios
