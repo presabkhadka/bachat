@@ -49,3 +49,7 @@ keystore.properties
 # Generated native projects (Continuous Native Generation)
 /android
 /ios
+
+# Gradle output of local native modules
+modules/*/android/build/
+modules/*/android/.gradle/
