@@ -5,10 +5,12 @@
  *  2. Sign release builds with a private key kept OUTSIDE the repo, in
  *     ~/.android-keys/bachat-signing.properties. Without that file the
  *     release APK is left unsigned (never silently debug-signed).
+ *  3. Build native code for arm64-v8a only (64-bit phones): the APK is ~70 MB
+ *     smaller. For the x86_64 emulator pass -PreactNativeArchitectures=x86_64.
  */
 const fs = require('fs');
 const path = require('path');
-const { withAppBuildGradle, withDangerousMod } = require('expo/config-plugins');
+const { withAppBuildGradle, withDangerousMod, withGradleProperties } = require('expo/config-plugins');
 
 const REMOVED_IN_RELEASE = [
   'android.permission.INTERNET',
@@ -78,4 +80,13 @@ function withReleaseSigning(config) {
   });
 }
 
-module.exports = (config) => withReleaseSigning(withReleaseManifest(config));
+function withArm64Only(config) {
+  return withGradleProperties(config, (cfg) => {
+    const entry = cfg.modResults.find((p) => p.type === 'property' && p.key === 'reactNativeArchitectures');
+    if (entry) entry.value = 'arm64-v8a';
+    else cfg.modResults.push({ type: 'property', key: 'reactNativeArchitectures', value: 'arm64-v8a' });
+    return cfg;
+  });
+}
+
+module.exports = (config) => withArm64Only(withReleaseSigning(withReleaseManifest(config)));
