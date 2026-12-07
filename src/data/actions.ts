@@ -72,7 +72,7 @@ export function listCategories(db: AppDb) {
 
 // ---------------------------------------------------------------- CSV
 
-const CSV_HEADER = [
+export const CSV_HEADER = [
   'date_npt',
   'direction',
   'amount',

@@ -1,6 +1,7 @@
 export type Direction = 'income' | 'expense';
 
-export type RawMessageStatus = 'pending' | 'parsed' | 'needs-review' | 'rejected';
+/** 'imported' marks rows restored from a CSV export: there is no SMS to re-parse. */
+export type RawMessageStatus = 'pending' | 'parsed' | 'needs-review' | 'rejected' | 'imported';
 
 /** Output of a bank parser: only fields actually present in the SMS are set. */
 export interface ParsedTransaction {

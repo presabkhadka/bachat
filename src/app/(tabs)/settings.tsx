@@ -9,7 +9,7 @@ import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { Spacing } from '@/constants/theme';
 import { deleteAllData } from '@/data/actions';
-import { exportTransactionsCsv } from '@/data/export';
+import { exportTransactionsCsv, pickAndImportCsv } from '@/data/export';
 import { db } from '@/db/client';
 import { rawMessages } from '@/db/schema';
 import { useTheme } from '@/hooks/use-theme';
@@ -122,6 +122,25 @@ export default function SettingsScreen() {
       ]
     );
 
+  const importCsv = async () => {
+    try {
+      const report = await pickAndImportCsv();
+      if (!report) return;
+      refreshWidget();
+      const lines = [
+        `Imported: ${report.imported}`,
+        `Already present (skipped): ${report.duplicates}`,
+        report.categoriesCreated.length ? `New categories: ${report.categoriesCreated.join(', ')}` : null,
+        report.errors.length
+          ? `Problems:\n${report.errors.slice(0, 5).map((e) => `line ${e.line}: ${e.reason}`).join('\n')}`
+          : null,
+      ].filter(Boolean);
+      Alert.alert(report.errors.length && !report.imported ? 'Nothing imported' : 'Import finished', lines.join('\n'));
+    } catch {
+      Alert.alert('Import failed', 'The file could not be read.');
+    }
+  };
+
   const deleteEverything = () =>
     Alert.alert('Delete all data?', 'Removes every stored bank SMS and transaction from this phone. Categories are kept.', [
       { text: 'Cancel', style: 'cancel' },
@@ -233,6 +252,11 @@ export default function SettingsScreen() {
 
       <Card title="Export" tone="neutral" action={{ label: 'Export CSV', onPress: exportCsv }}>
         Save all transactions as a CSV for your own records. Original SMS text is not included.
+      </Card>
+
+      <Card title="Import" tone="neutral" action={{ label: 'Import CSV', onPress: () => void importCsv() }}>
+        Restore transactions from a CSV made with Export CSV (for example after reinstalling). Rows you already
+        have are skipped, so importing the same file twice is safe.
       </Card>
 
       <Card title="Delete data" tone="bad" action={{ label: 'Delete all data', onPress: deleteEverything }}>

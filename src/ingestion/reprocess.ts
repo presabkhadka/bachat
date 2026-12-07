@@ -1,4 +1,4 @@
-import { eq, lt, or } from 'drizzle-orm';
+import { and, eq, lt, ne, or } from 'drizzle-orm';
 
 import { rawMessages, transactions } from '@/db/schema';
 import type { AppDb } from '@/db/types';
@@ -39,7 +39,12 @@ export function reprocessMessages(db: AppDb, deps: ReprocessDeps): ReprocessRepo
   const candidates = db
     .select()
     .from(rawMessages)
-    .where(or(eq(rawMessages.status, 'needs-review'), lt(rawMessages.parserVersion, parser.version)))
+    .where(
+      and(
+        ne(rawMessages.status, 'imported'), // restored from CSV: no SMS to parse
+        or(eq(rawMessages.status, 'needs-review'), lt(rawMessages.parserVersion, parser.version))
+      )
+    )
     .all();
 
   for (const raw of candidates) {
