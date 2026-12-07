@@ -1,6 +1,6 @@
 import { count, eq } from 'drizzle-orm';
 import { useLiveQuery } from 'drizzle-orm/expo-sqlite';
-import { useFocusEffect } from 'expo-router';
+import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
 import { Alert, AppState, Linking, PermissionsAndroid, Pressable, StyleSheet, TextInput } from 'react-native';
 
@@ -8,10 +8,13 @@ import { Screen } from '@/components/screen';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { Spacing } from '@/constants/theme';
+import { deleteAllData } from '@/data/actions';
+import { exportTransactionsCsv } from '@/data/export';
 import { db } from '@/db/client';
 import { rawMessages } from '@/db/schema';
 import { useTheme } from '@/hooks/use-theme';
 import { syncSmsInbox } from '@/ingestion/use-sms-sync';
+import { refreshWidget } from '@/widget/refresh';
 
 import SmsInbox from '../../../modules/sms-inbox';
 
@@ -94,6 +97,44 @@ export default function SettingsScreen() {
     void refresh();
   };
 
+  const exportCsv = () =>
+    Alert.alert(
+      'Export transactions?',
+      'The CSV contains your amounts, dates and descriptions. Only share it somewhere you trust.',
+      [
+        { text: 'Cancel', style: 'cancel' },
+        {
+          text: 'Export',
+          onPress: () => {
+            exportTransactionsCsv().catch(() => Alert.alert('Export failed'));
+          },
+        },
+      ]
+    );
+
+  const deleteEverything = () =>
+    Alert.alert('Delete all data?', 'Removes every stored bank SMS and transaction from this phone. Categories are kept.', [
+      { text: 'Cancel', style: 'cancel' },
+      {
+        text: 'Delete all',
+        style: 'destructive',
+        onPress: () =>
+          Alert.alert('Are you sure?', 'This cannot be undone. Export a CSV first if you want a copy.', [
+            { text: 'Cancel', style: 'cancel' },
+            {
+              text: 'Yes, delete',
+              style: 'destructive',
+              onPress: () => {
+                if (SmsInbox) SmsInbox.ack(SmsInbox.getPending().map((p) => p.nativeId));
+                deleteAllData(db);
+                refreshWidget();
+                void refresh();
+              },
+            },
+          ]),
+      },
+    ]);
+
   if (!SmsInbox) {
     return (
       <Screen title="Settings">
@@ -159,6 +200,25 @@ export default function SettingsScreen() {
         tone="neutral"
         action={{ label: 'Process inbox now', onPress: processNow }}>
         {`Waiting in native inbox: ${status?.pendingInbox ?? 0}\nNeeds review (unrecognised format): ${needsReview}`}
+      </Card>
+
+      <Card
+        title={`Needs review: ${needsReview}`}
+        tone={needsReview > 0 ? 'warn' : 'neutral'}
+        action={{ label: 'Open review list', onPress: () => router.push('/review') }}>
+        Bank messages that did not match a known format. They are kept here instead of being guessed.
+      </Card>
+
+      <Card title="Categories" tone="neutral" action={{ label: 'Manage categories', onPress: () => router.push('/categories') }}>
+        Add, rename or delete spending categories.
+      </Card>
+
+      <Card title="Export" tone="neutral" action={{ label: 'Export CSV', onPress: exportCsv }}>
+        Save all transactions as a CSV for your own records. Original SMS text is not included.
+      </Card>
+
+      <Card title="Delete data" tone="bad" action={{ label: 'Delete all data', onPress: deleteEverything }}>
+        Remove every stored message and transaction from this phone.
       </Card>
     </Screen>
   );

@@ -22,6 +22,12 @@ export const Colors = {
   },
 } as const;
 
+/** Money direction colours (readable on both light and dark backgrounds). */
+export const MoneyColors = {
+  income: '#1f9d55',
+  expense: '#d64545',
+} as const;
+
 export type ThemeColor = keyof typeof Colors.light & keyof typeof Colors.dark;
 
 export const Fonts = Platform.select({

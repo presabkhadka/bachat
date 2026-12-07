@@ -16,3 +16,9 @@ android {
     abortOnError false
   }
 }
+
+dependencies {
+  // HeadlessJsTaskService (background JS for SMS parsing). The version is
+  // resolved by the app's React Native Gradle plugin.
+  implementation 'com.facebook.react:react-android'
+}

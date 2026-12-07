@@ -39,6 +39,11 @@ class SmsInboxModule : Module() {
       SmsSettings.setSenderId(context, value)
     }
 
+    /** Strings are preformatted in JS so money formatting lives in one place. */
+    Function("updateWidget") { income: String, expense: String, monthKey: String ->
+      TotalsWidgetProvider.save(context, income, expense, monthKey)
+    }
+
     Function("isIgnoringBatteryOptimizations") {
       val pm = context.getSystemService(Context.POWER_SERVICE) as PowerManager
       pm.isIgnoringBatteryOptimizations(context.packageName)

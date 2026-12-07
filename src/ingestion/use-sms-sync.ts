@@ -3,15 +3,18 @@ import { useEffect } from 'react';
 import { AppState } from 'react-native';
 
 import { db } from '@/db/client';
+import { refreshWidget } from '@/widget/refresh';
+
 import SmsInbox from '../../modules/sms-inbox';
 
 import { drainInbox } from './drain';
 
-/** Drain the native inbox now. Safe to call repeatedly (idempotent). */
+/** Drain the native inbox and refresh the widget. Safe to call repeatedly (idempotent). */
 export function syncSmsInbox(): void {
   if (!SmsInbox) return; // native module missing (Expo Go / stale build)
   try {
     drainInbox(db, SmsInbox, { newId: randomUUID, now: Date.now });
+    refreshWidget(); // also clears the widget's "new alert" note
   } catch (e) {
     // Error type only: never log message contents.
     console.warn('SMS sync failed:', e instanceof Error ? e.name : 'unknown');

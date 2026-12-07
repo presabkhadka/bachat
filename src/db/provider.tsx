@@ -1,13 +1,10 @@
-import { migrate } from 'drizzle-orm/expo-sqlite/migrator';
 import { type ReactNode, useEffect, useState } from 'react';
 import { ActivityIndicator, StyleSheet, View } from 'react-native';
 
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 
-import migrations from '../../drizzle/migrations';
-import { db } from './client';
-import { seedDefaults } from './seed';
+import { ensureDatabase } from './setup';
 
 type State = { status: 'loading' } | { status: 'ready' } | { status: 'error'; message: string };
 
@@ -17,9 +14,8 @@ export function DatabaseGate({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     let cancelled = false;
-    migrate(db, migrations)
+    ensureDatabase()
       .then(() => {
-        seedDefaults(db, Date.now());
         if (!cancelled) setState({ status: 'ready' });
       })
       .catch((e: unknown) => {

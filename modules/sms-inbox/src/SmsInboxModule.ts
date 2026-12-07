@@ -8,6 +8,7 @@ declare class SmsInboxModule extends NativeModule<SmsInboxModuleEvents> {
   ack(ids: number[]): void;
   getSenderId(): string;
   setSenderId(value: string): void;
+  updateWidget(income: string, expense: string, monthKey: string): void;
   isIgnoringBatteryOptimizations(): boolean;
   requestIgnoreBatteryOptimizations(): void;
 }

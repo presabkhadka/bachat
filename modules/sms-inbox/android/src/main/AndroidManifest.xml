@@ -3,6 +3,8 @@
   <uses-permission android:name="android.permission.RECEIVE_SMS" />
   <!-- Lets the app show the system "stop optimizing battery" prompt (sideloaded, not Play). -->
   <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
+  <!-- Keeps the CPU awake for the few seconds the headless parser runs. -->
+  <uses-permission android:name="android.permission.WAKE_LOCK" />
 
   <application>
     <!--
@@ -17,6 +19,24 @@
       <intent-filter>
         <action android:name="android.provider.Telephony.SMS_RECEIVED" />
       </intent-filter>
+    </receiver>
+
+    <!-- Headless JS: runs the TypeScript parser in the background after an SMS arrives. -->
+    <service
+      android:name=".SmsHeadlessService"
+      android:exported="false" />
+
+    <!-- Home-screen widget: this month's incoming / outgoing totals. -->
+    <receiver
+      android:name=".TotalsWidgetProvider"
+      android:exported="false"
+      android:label="@string/widget_label">
+      <intent-filter>
+        <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+      </intent-filter>
+      <meta-data
+        android:name="android.appwidget.provider"
+        android:resource="@xml/totals_widget_info" />
     </receiver>
   </application>
 </manifest>

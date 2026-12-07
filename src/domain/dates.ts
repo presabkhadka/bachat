@@ -30,3 +30,23 @@ const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', '
 export function formatMonth({ year, month }: MonthKey): string {
   return `${MONTHS[month - 1]} ${year}`;
 }
+
+const pad = (n: number) => String(n).padStart(2, '0');
+
+/** "06 Dec 2026, 10:15" in Nepal time. */
+export function formatDateTime(utcMs: number): string {
+  const d = new Date(utcMs + NPT_OFFSET_MS);
+  return `${pad(d.getUTCDate())} ${MONTHS[d.getUTCMonth()]} ${d.getUTCFullYear()}, ${pad(d.getUTCHours())}:${pad(d.getUTCMinutes())}`;
+}
+
+/** "06 Dec" in Nepal time. */
+export function formatDayMonth(utcMs: number): string {
+  const d = new Date(utcMs + NPT_OFFSET_MS);
+  return `${pad(d.getUTCDate())} ${MONTHS[d.getUTCMonth()]}`;
+}
+
+/** ISO-like local Nepal timestamp for exports: "2026-12-06 10:15:30". */
+export function formatIsoNpt(utcMs: number): string {
+  const d = new Date(utcMs + NPT_OFFSET_MS);
+  return `${d.getUTCFullYear()}-${pad(d.getUTCMonth() + 1)}-${pad(d.getUTCDate())} ${pad(d.getUTCHours())}:${pad(d.getUTCMinutes())}:${pad(d.getUTCSeconds())}`;
+}

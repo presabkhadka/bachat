@@ -5,6 +5,7 @@ import android.content.Context
 import android.content.Intent
 import android.provider.Telephony
 import android.util.Log
+import com.facebook.react.HeadlessJsTaskService
 
 /**
  * Receives SMS_RECEIVED, keeps only messages from the configured bank sender,
@@ -36,6 +37,9 @@ class SmsReceiver : BroadcastReceiver() {
           store.insert(sender!!, body, receivedAt)
         }
         SmsInboxModule.notifyNewMessages()
+        // Show "new alert" on the widget right away, then let JS parse it.
+        TotalsWidgetProvider.refresh(context)
+        startHeadlessDrain(context)
       } catch (e: Exception) {
         // Exception type only: never log sender/body/amounts.
         Log.e(TAG, "Failed to persist bank SMS: ${e.javaClass.simpleName}")
@@ -43,6 +47,20 @@ class SmsReceiver : BroadcastReceiver() {
         pending.finish()
       }
     }.start()
+  }
+
+  /**
+   * SMS_RECEIVED temporarily allowlists the app for background service starts.
+   * If the start is refused anyway, the row stays in the inbox and is drained
+   * the next time the app opens (the widget shows it as pending meanwhile).
+   */
+  private fun startHeadlessDrain(context: Context) {
+    try {
+      context.startService(Intent(context, SmsHeadlessService::class.java))
+      HeadlessJsTaskService.acquireWakeLockNow(context)
+    } catch (e: Exception) {
+      Log.w(TAG, "Headless drain not started: ${e.javaClass.simpleName}")
+    }
   }
 
   companion object {
