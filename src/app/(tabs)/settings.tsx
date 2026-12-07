@@ -14,6 +14,7 @@ import { db } from '@/db/client';
 import { rawMessages } from '@/db/schema';
 import { useTheme } from '@/hooks/use-theme';
 import { syncSmsInbox } from '@/ingestion/use-sms-sync';
+import { canUseAppLock, setAppLockEnabled, useAppLockEnabled } from '@/security/app-lock';
 import { refreshWidget } from '@/widget/refresh';
 
 import SmsInbox from '../../../modules/sms-inbox';
@@ -95,6 +96,15 @@ export default function SettingsScreen() {
   const processNow = () => {
     syncSmsInbox();
     void refresh();
+  };
+
+  const appLock = useAppLockEnabled();
+  const toggleAppLock = async () => {
+    if (!appLock && !(await canUseAppLock())) {
+      Alert.alert('No screen lock set up', 'Add a fingerprint or a PIN in Android settings first.');
+      return;
+    }
+    await setAppLockEnabled(!appLock);
   };
 
   const exportCsv = () =>
@@ -207,6 +217,14 @@ export default function SettingsScreen() {
         tone={needsReview > 0 ? 'warn' : 'neutral'}
         action={{ label: 'Open review list', onPress: () => router.push('/review') }}>
         Bank messages that did not match a known format. They are kept here instead of being guessed.
+      </Card>
+
+      <Card
+        title={appLock ? 'App lock: on' : 'App lock: off'}
+        tone={appLock ? 'good' : 'warn'}
+        action={{ label: appLock ? 'Turn off' : 'Turn on', onPress: () => void toggleAppLock() }}>
+        Ask for your fingerprint (or PIN) when opening the app or returning to it after a minute away. The
+        home-screen widget still shows this month’s totals.
       </Card>
 
       <Card title="Categories" tone="neutral" action={{ label: 'Manage categories', onPress: () => router.push('/categories') }}>

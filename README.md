@@ -1,56 +1,76 @@
-# Welcome to your Expo app 👋
+# Bachat: personal SMS expense tracker (Android)
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+A private, sideloaded Android app that reads Nabil Bank transaction alerts
+(`NABIL_ALERT`) as they arrive, parses them on the phone, and keeps a local
+record of income and expenses. There's no backend, account, analytics or AI. Release
+builds have **no internet permission**.
 
-## Get started
+- Expo SDK 58 (dev build, Expo Router), React Native 0.88, TypeScript
+- Kotlin module `modules/sms-inbox`: SMS receiver, durable native inbox,
+  headless-JS hand-off, home-screen widget
+- SQLite via `expo-sqlite` + Drizzle ORM (`drizzle/` migrations)
+- Parser: `src/parser/nabil.ts`. Only confirmed formats; everything else goes to *Needs review*
 
-1. Install dependencies
+## Develop
 
-   ```bash
-   npm install
-   ```
-
-2. Start the app
-
-   ```bash
-   npx expo start
-   ```
-
-In the output, you'll find options to open the app in a
-
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
-
-You can start developing by editing the files inside the **src/app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Get a fresh project
-
-When you're ready, run:
-
-```bash
-npm run reset-project
+```sh
+pnpm install
+pnpm verify                 # tsc + vitest + expo lint
+pnpm android                # dev build on a USB-connected phone (needs JDK 17 + Android SDK)
+pnpm db:generate            # after editing src/db/schema.ts
 ```
 
-This command will move the starter code to the **example** directory and create a blank **src/app** directory where you can start developing.
+If your shell doesn't load `~/.zshrc`, prefix Android commands with
+`ANDROID_HOME=~/Library/Android/sdk JAVA_HOME=/Library/Java/JavaVirtualMachines/zulu-17.jdk/Contents/Home`.
 
-### Other setup steps
+## Release build
 
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
+Signing uses a private key **outside the repo**:
 
-## Learn more
+```
+~/.android-keys/bachat-release.jks          # the key
+~/.android-keys/bachat-signing.properties   # storeFile / passwords / alias
+```
 
-To learn more about developing your project with Expo, look at the following resources:
+`plugins/with-release-hardening.js` wires these into release builds and strips
+network permissions. Without the properties file, the release APK is left
+unsigned rather than signed with the public debug key.
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+```sh
+npx expo prebuild -p android
+cd android && ./gradlew :app:assembleRelease -PreactNativeArchitectures=arm64-v8a
+# -> android/app/build/outputs/apk/release/app-release.apk
+adb install -r android/app/build/outputs/apk/release/app-release.apk
+```
 
-## Join the community
+> **Back up `~/.android-keys/` somewhere safe and private** (password manager or
+> encrypted drive). Android only installs an update over the app if it is signed
+> with the same key. Losing the key means uninstalling, which **deletes all data**.
 
-Join our community of developers creating universal apps.
+## Updating without losing data
 
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+1. Bump `expo.android.versionCode` (and `version`) in `app.json`.
+2. Build the release APK as above, with the same key.
+3. `adb install -r app-release.apk`, or copy the APK to the phone and open it.
+   The database is kept, and pending schema migrations run on the next launch.
+
+Never install a **debug** build over the release app (or the reverse): the
+signatures differ, Android refuses the update, and uninstalling erases data. If
+you must switch, export a CSV first (Settings → Export CSV).
+
+## Phone setup (OnePlus / OxygenOS)
+
+- Settings → *Allow SMS access*. If it's greyed out, App info → ⋮ → *Allow restricted settings*.
+- *Stop optimizing* battery, and in App info → Battery usage allow background
+  activity and auto-launch, so SMS are captured while the app is closed.
+- Don't **force stop** the app: Android then blocks SMS delivery to it until it's opened again.
+- Optional: Settings → *App lock* (fingerprint / PIN).
+- Widget: long-press the home screen → Widgets → Expenses.
+
+## Privacy notes
+
+- All data stays in the app's private storage. Android Auto Backup is disabled.
+- Logs contain only exception class names, never SMS text, amounts or senders.
+- CSV exports contain amounts and descriptions (not raw SMS). Share them carefully.
+- The widget shows this month's totals on the home screen.
+- Test fixtures (`src/parser/__fixtures__`) must stay redacted.

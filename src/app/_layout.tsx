@@ -3,13 +3,16 @@ import { useColorScheme } from 'react-native';
 
 import { DatabaseGate } from '@/db/provider';
 import { useSmsSync } from '@/ingestion/use-sms-sync';
+import { AppLockGate } from '@/security/app-lock';
 
 export default function RootLayout() {
   const colorScheme = useColorScheme();
   return (
     <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
       <DatabaseGate>
-        <App />
+        <AppLockGate>
+          <App />
+        </AppLockGate>
       </DatabaseGate>
     </ThemeProvider>
   );
